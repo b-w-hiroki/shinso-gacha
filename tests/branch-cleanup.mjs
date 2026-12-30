@@ -23,7 +23,7 @@ for(const options of [{sha:'new-work'},{protectedBranch:true},{refSha:'raced-new
 assert.deepEqual(await check(pr('feat/done',{merged_at:null})),[]);
 assert.deepEqual(await check(pr('feat/done',{base:{ref:'develop'}})),[]);
 assert.deepEqual(await check(pr('feat/done',{head:{ref:'feat/done',sha:'merged',repo:{full_name:'fork/game'}}})),[]);
-assert(!yaml.includes('pull_request_target'),'workflow must not restore privileged PR target trigger');assert(!yaml.includes('actions/checkout'));assert(yaml.includes('types: [closed]'));
+assert(!yaml.includes('pull_request_target'),'workflow must not restore privileged PR target trigger');assert(!yaml.includes('actions/checkout'));assert.match(yaml, /^  pull_request:\n    types: \[closed\]$/m, 'only the closed pull_request event triggers branch cleanup');
 console.log('Cleanup preserves protected/default/environment, changed, dependent, fork and unmerged branches');
 // Installation/manual sweeps use closed PRs, deduplicate heads and keep a reused head.
 for(const eventName of ['push','workflow_dispatch']){
