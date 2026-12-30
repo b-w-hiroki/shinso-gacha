@@ -15,7 +15,7 @@ const pr=(name,extra={})=>({number:1,merged_at:'2026-10-09',head:{ref:name,sha:'
 async function check(candidate,{sha='merged',protectedBranch=false,open=[],refSha=sha,error=null}={}){
  const deleted=[];const list=()=>{};
  const github={paginate:async()=>open,rest:{repos:{get:async()=>({data:repo}),getBranch:async()=>{if(error)throw {status:error};return {data:{protected:protectedBranch,commit:{sha}}};}},pulls:{list},git:{getRef:async()=>({data:{object:{sha:refSha}}}),deleteRef:async x=>deleted.push(x.ref)}}};
- await run(github,{repo:{owner:'test',repo:'game'},eventName:'pull_request_target',payload:{pull_request:candidate}},{info(){},warning(){}});return deleted;
+ await run(github,{repo:{owner:'test',repo:'game'},eventName:'pull_request',payload:{pull_request:candidate}},{info(){},warning(){}});return deleted;
 }
 assert.deepEqual(await check(pr('feat/done')),['heads/feat/done']);
 for(const name of ['main','master','develop','staging','production','release/1.0'])assert.deepEqual(await check(pr(name)),[]);
@@ -23,7 +23,7 @@ for(const options of [{sha:'new-work'},{protectedBranch:true},{refSha:'raced-new
 assert.deepEqual(await check(pr('feat/done',{merged_at:null})),[]);
 assert.deepEqual(await check(pr('feat/done',{base:{ref:'develop'}})),[]);
 assert.deepEqual(await check(pr('feat/done',{head:{ref:'feat/done',sha:'merged',repo:{full_name:'fork/game'}}})),[]);
-assert(!yaml.includes('actions/checkout'));assert(yaml.includes('types: [closed]'));
+assert(!yaml.includes('pull_request_target'),'workflow must not restore privileged PR target trigger');assert(!yaml.includes('actions/checkout'));assert(yaml.includes('types: [closed]'));
 console.log('Cleanup preserves protected/default/environment, changed, dependent, fork and unmerged branches');
 // Installation/manual sweeps use closed PRs, deduplicate heads and keep a reused head.
 for(const eventName of ['push','workflow_dispatch']){
